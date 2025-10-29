@@ -1,0 +1,173 @@
+class BookNode:
+    def __init__(self, book_id, title, author, status="Available"):
+        self.book_id =book_id
+        self.title =title
+        self.author =author
+        self.status =status
+        self.next =None
+
+class BookList:
+    def __init__(self):
+        self.head =None
+
+    def insertBook(self,book_id,title,author):
+        new_book = BookNode(book_id,title,author)
+        if self.head is None:
+            self.head =new_book
+        else:
+            temp =self.head
+            while temp.next:
+                temp =temp.next
+            temp.next =new_book
+        print("Book added successfully.")
+
+    def deleteBook(self,book_id):
+        temp =self.head
+        prev =None
+        while temp and temp.book_id != book_id:
+            prev =temp
+            temp =temp.next
+        if temp is None:
+            print("Book not found.")
+            return
+        if prev is None:
+            self.head =temp.next
+        else:
+            prev.next =temp.next
+        print("Book deleted successfully.")
+
+    def searchBook(self,book_id):
+        temp =self.head
+        while temp:
+            if temp.book_id ==book_id:
+                print(f"Book Found -> ID: {temp.book_id}, Title: {temp.title}, Author: {temp.author}, Status: {temp.status}")
+                return temp
+            temp =temp.next
+        print("Book not found.")
+        return None
+
+    def displayBooks(self):
+        if self.head is None:
+            print("No books in the library.")
+            return
+        temp =self.head
+        print("\nCurrent Books in Library:")
+        while temp:
+            print(f"ID: {temp.book_id}, Title: {temp.title}, Author: {temp.author}, Status: {temp.status}")
+            temp =temp.next
+
+
+class TransactionStack:
+    def __init__(self):
+        self.stack =[]
+
+    def push(self, action, book_id):
+        self.stack.append((action,book_id))
+
+    def pop(self):
+        if not self.stack:
+            print("No transaction to undo.")
+            return None
+        return self.stack.pop()
+
+    def viewTransactions(self):
+        if not self.stack:
+            print("No transactions yet.")
+            return
+        print("\nRecent Transactions:")
+        for action, book_id in reversed(self.stack):
+            print(f"Action: {action}, Book ID: {book_id}")
+
+
+class LibrarySystem:
+    def __init__(self):
+        self.books =BookList()
+        self.transactions =TransactionStack()
+
+    def issueBook(self,book_id):
+        book = self.books.searchBook(book_id)
+        if book and book.status =="Available":
+            book.status ="Issued"
+            self.transactions.push("issue",book_id)
+            print("Book issued successfully.")
+        elif book:
+            print("Book already issued.")
+
+    def returnBook(self,book_id):
+        book =self.books.searchBook(book_id)
+        if book and book.status =="Issued":
+            book.status ="Available"
+            self.transactions.push("return",book_id)
+            print("Book returned successfully.")
+        elif book:
+            print("Book is already available.")
+
+    def undoTransaction(self):
+        last =self.transactions.pop()
+        if not last:
+            return
+        action,book_id =last
+        book =self.books.searchBook(book_id)
+        if not book:
+            print("Book not found in library.")
+            return
+        if action =="issue":
+            book.status ="Available"
+            print("Undo done: Book marked Available.")
+        elif action =="return":
+            book.status ="Issued"
+            print("Undo done: Book marked Issued.")
+
+    def viewTransactions(self):
+        self.transactions.viewTransactions()
+
+
+def main():
+    lib =LibrarySystem()
+
+    while True:
+        print("\n----- Library Menu -----")
+        print("1. Add Book")
+        print("2. Delete Book")
+        print("3. Search Book")
+        print("4. Display All Books")
+        print("5. Issue Book")
+        print("6. Return Book")
+        print("7. Undo Last Transaction")
+        print("8. View Transactions")
+        print("9. Exit")
+
+        choice = input("Enter your choice: ")
+
+        if choice =="1":
+            bid =int(input("Enter Book ID: "))
+            title = input("Enter Book Title: ")
+            author =input("Enter Author Name: ")
+            lib.books.insertBook(bid, title, author)
+        elif choice == "2":
+            bid =int(input("Enter Book ID to delete: "))
+            lib.books.deleteBook(bid)
+        elif choice == "3":
+            bid = int(input("Enter Book ID to search: "))
+            lib.books.searchBook(bid)
+        elif choice =="4":
+            lib.books.displayBooks()
+        elif choice =="5":
+            bid =int(input("Enter Book ID to issue: "))
+            lib.issueBook(bid)
+        elif choice =="6":
+            bid = int(input("Enter Book ID to return: "))
+            lib.returnBook(bid)
+        elif choice =="7":
+            lib.undoTransaction()
+        elif choice =="8":
+            lib.viewTransactions()
+        elif choice =="9":
+            print("Exiting Library System.")
+            break
+        else:
+            print("Invalid choice. Try again.")
+
+
+if __name__ == "__main__":
+    main()
